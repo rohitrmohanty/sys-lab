@@ -90,5 +90,16 @@
     ['tools', `Show the path packets take to example.com`, `traceroute example.com`, `tracepath and mtr are alternatives.`, [`tracepath example.com`, `mtr example.com`]],
     ['tools', `Capture traffic on eth0 for port 80`, `tcpdump -i eth0 port 80`],
     ['tools', `Show the ARP/neighbour table (iproute2)`, `ip neigh`, ``, [`ip n`, `arp -a`]],
+    ['dns', `Domain reserved for home networks`, `home.arpa`, `Lab: net-dns. Use it instead of .local or .lan.`],
+    ['dns', `Print only the answer of a DNS lookup for app.home.arpa`, `dig +short app.home.arpa`],
+    ['dns', `File that maps names to addresses before DNS is asked`, `/etc/hosts`],
+    ['dns', `Address a DNS filter such as Pi-hole returns for a blocked domain`, `0.0.0.0`, `Lab: pr-dns.`],
+    ['tools', `Show which interfaces are attached to Linux bridges`, `bridge link`, `Lab: net-path. A VM's tap device appears on vmbr0.`],
+    ['tools', `Name of the virtual device joining a VM's NIC to the host bridge`, `tap`],
+    ['tools', `Run an iperf3 server`, `iperf3 -s`],
+    ['tools', `Run an iperf3 throughput test against the server vm1`, `iperf3 -c vm1`],
+    ['tools', `Send exactly 200 pings to vm1`, `ping -c 200 vm1`],
+    ['tools', `Show only the IPv4 addresses on this machine`, `ip -4 a`, `Lab: net-ip.`, [`ip -4 addr`, `ip -4 address`]],
+    ['tools', `Show which process listens on TCP port 22`, `ss -tlnp | grep :22`, ``, [`ss -ltnp | grep :22`]],
   ]
 });

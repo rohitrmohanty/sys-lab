@@ -1,33 +1,47 @@
-# SysLab
+# The Lands Between Tome
 
-A free, static, no-build spaced-repetition trainer for the terminal, the network and the cluster. Decks: Linux, Shell, Networking, Go, Python, Kubernetes, Docker, Git, plus a generated Subnet Lab.
+A reference book and practice trainer for [lands-between-lab](https://github.com/rohitrmohanty/lands-between-lab). It is a static site with no build step, made for GitHub Pages.
 
-Laid out like the other labs: a train-line **Map** (one line per deck, one station per topic, with prerequisites between stations), a **Today** plan that mixes reviews that are due with new cards from open stations, and a drill mode for each deck. A station is passed once 80% of its cards are strong (answered right three reviews running).
+## The tome
 
-Modes: flashcards, multiple choice, type-the-command, and a searchable cheat sheet. Progress (Leitner boxes, streak) lives in the browser's localStorage and can be exported or imported.
+The contents page mirrors the lab: Part I (two hosts), Part II (all four), the side quests, and an appendix of decks by tool.
+
+Each chapter is one lab branch. Every skill in it shows what the lab asks you to do and its proof, then lists **Know first** topics: the commands and facts you need before you attempt it, with notes. Open a topic to read its cards. Each deck page is the same material sorted by tool, with a filter, and shows which lab skills use each topic.
+
+## Practice
+
+Modeled on the Genki Lab kana trainer.
+
+- **Today** plans each session: cards due for review, plus up to 10 new ones in lab order. New cards are shown first (answer visible), then come back a few cards later as questions. Fewer new cards come in while many are slipping.
+- **Modes:** Tap (see the task, tap the command), Type (type it; whitespace and quote style are forgiven), Reverse (see the command, tap what it does), Mixed (Tap and Reverse), and Flashcards (grade yourself).
+- **Scope:** pick any chapters, decks, a single skill or a single topic.
+- **Wrong options** come from the same topic first, so you learn to tell look-alikes apart.
+- **Strength:** a card is strong once its last four answers were right and quick (under 5 seconds, 10 when typing), and weak after a miss in its last two. A right but slow answer keeps the review gap. Answering a card before it is due does not move it.
+- After a round you see the average time, what you missed, what you got right but slowly, and a **Drill these** button.
+- **Subnet Lab** generates masks, CIDR, network and broadcast addresses, and binary, without end.
+
+Progress is kept in the browser's localStorage. Export and import it from the Progress page.
 
 ## Run locally
 
-    python3 -m http.server 8000   # then open http://localhost:8000
+    python3 -m http.server 8000
 
 ## Deploy to GitHub Pages
 
-1. Create a repo and push these files to `main`.
-2. Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`.
-3. Your site appears at `https://<user>.github.io/<repo>/`.
+Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
-## Edit the map
+## Add cards
 
-`data/path.js` lists each line's stations. A station needs the one before it, plus anything in `needs` (`"deck:tag"`). Every card tag in a deck should be a station; the check below warns if not.
+Decks live in `data/*.js`. A card is `[tag, prompt, answer, note, [alternative answers]]`:
 
-## Add cards or a deck
+    ['vm', `Turn VM 9000 into a template`, `qm template 9000`, `Clean the VM first.`, []]
 
-Each deck is one file in `data/`. A card is `[tag, prompt, answer, note, [alternative answers]]`.
-
-    ['files', `Make a/b/c in one go`, `mkdir -p a/b/c`, `-p creates parents.`, [`mkdir --parents a/b/c`]]
-
-- New deck: copy a file in `data/`, change `id`, `title`, `icon`, `blurb`, and add a `<script>` tag in `index.html`.
-- `ci: true` on a deck makes typed answers case-insensitive (good for terms). `code: true` ignores whitespace differences (good for Go and Python).
+- `ci: true` on a deck makes typed answers case-insensitive. `code: true` ignores whitespace differences.
 - Answers over 80 characters are skipped in Type mode.
-- Run `node tools_validate.js` to check the data.
-- Changing a card's prompt resets that card's progress (the id is a hash of the prompt).
+- A card's progress is keyed to a hash of its prompt, so editing a prompt resets that card.
+
+## Link cards to lab skills
+
+`data/tome.js` lists the lab's chapters and skills (generated from the lab repo). Each skill's `prep` is a list of `"deck:tag"` topics. Add a topic to a skill and its cards show up under **Know first** and in that skill's practice set.
+
+Run `node tools_validate.js` to check the card data.
