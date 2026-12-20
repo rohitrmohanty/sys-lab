@@ -279,6 +279,6 @@
     ["wt-audit","First move when the \"Audit trail\" alert fires","Compare the machine's local logs with Loki's copy; the missing lines show what was hidden."],
     ["wt-page","Where does an attack on \"Alerts reach you\" show up?","Alertmanager's always-firing Watchdog alert stops when alerting breaks."],
     ["wt-page","Alert that catches an attack on \"Alerts reach you\"","An offsite dead man's switch, such as Healthchecks.io, alerts when the Watchdog stops."],
-    ["wt-page","First move when the \"Alerts reach you\" alert fires","Fix Alertmanager and Prometheus first, since every other alert depends on them."]
+    ["wt-page","First move when the \"Alerts reach you\" alert fires","Fix Alertmanager and Prometheus first, since every other alert depends on them."],
   ]
 });

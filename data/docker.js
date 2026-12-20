@@ -37,7 +37,7 @@
     ["run","Live CPU/memory usage of containers","docker stats","",[],["docker top","docker system df","docker ps -s"]],
     ["run","Stop the container web","docker stop web","",[],["docker kill -s HUP web","docker rm web","docker pause web"]],
     ["run","Remove the (stopped) container web","docker rm web","",[],["docker rmi web","docker stop web","docker container prune web"]],
-    ["compose","Start the Compose project in the background","docker compose up -d","",[],["docker compose up","docker compose start","docker compose run -d"]],
+    ["compose","Start the Compose project in the background","docker compose up -d","",[],["docker compose up","docker compose up --background","docker compose run -d"]],
     ["compose","Show the status of the Compose services","docker compose ps","",[],["docker compose ls","docker ps -a","docker compose top"]],
     ["compose","Follow the logs of every Compose service","docker compose logs -f","",[],["docker compose logs","docker logs -f","docker compose events"]],
     ["compose","Stop and remove the Compose project's containers and networks","docker compose down","",[],["docker compose stop","docker compose rm","docker compose kill"]],
