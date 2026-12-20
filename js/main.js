@@ -141,6 +141,13 @@ function homeView() {
 function refList(cards) {
   return `<div class="list">${cards.map(c => `<div class="item"><div><span class="dot ${cstat(c)}"></span>${esc(c.q)}${c.n ? `<small>${esc(c.n)}</small>` : ''}</div><div><code>${esc(c.a)}</code>${c.x.length ? `<small>also: ${c.x.map(esc).join(' · ')}</small>` : ''}</div></div>`).join('')}</div>`;
 }
+function applyTheme() {
+  const v = S.view || 'golden';
+  document.body.classList.toggle('flame', v === 'flame'); document.body.classList.toggle('stars', v === 'stars');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#0b0804';
+  document.querySelectorAll('.viewbar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+}
+function setView(v) { S.view = v; save(); applyTheme(); if (/^#?\/?$|^#\/(ch\/.*)?$/.test(location.hash)) route(); }
 const LAB_SITE = 'https://rohitrmohanty.github.io/lands-between-lab/';
 const VIEWS = [['golden', 'Golden Order', 'Build it'], ['flame', 'Frenzied Flame', 'Attack it'], ['stars', 'Age of Stars', 'Catch it']];
 function skillBody(s, v) {
@@ -175,7 +182,7 @@ function chapterView(ch) {
       </section>`).join('')}
     <div class="row" style="justify-content:space-between">${prev ? `<a class="btn" href="#/ch/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${nxt ? `<a class="btn" href="#/ch/${nxt.id}">${esc(nxt.title)} →</a>` : ''}</div>`;
   bindPractice();
-  app.querySelectorAll('.views .chip').forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); chapterView(ch); });
+  app.querySelectorAll('.views .chip').forEach(b => b.onclick = () => setView(b.dataset.v));
 }
 
 /* ---------- deck reference ---------- */
@@ -527,5 +534,7 @@ function settingsView() {
   };
 }
 
+document.querySelectorAll('.viewbar button').forEach(b => b.onclick = () => setView(b.dataset.v));
+applyTheme();
 route();
 })();

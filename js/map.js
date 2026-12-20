@@ -41,8 +41,8 @@
     for (let x = 0; x <= L.W; x += 50) g += `<line x1="${x}" y1="0" x2="${x}" y2="${L.H}"/>`;
     for (let y = 0; y <= L.H; y += 50) g += `<line x1="0" y1="${y}" x2="${L.W}" y2="${y}"/>`;
     let out = `<svg class="tmap" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="Map of the Tome: each part is a land and each chapter a place on it">
-      <defs><radialGradient id="sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1b1408"/><stop offset="1" stop-color="#0b0804"/></radialGradient>
-      <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a0f"/><stop offset="1" stop-color="#241907"/></linearGradient></defs>
+      <defs><radialGradient id="sea" cx="50%" cy="45%" r="75%"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--bg)"/></radialGradient>
+      <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></linearGradient></defs>
       <rect width="${L.W}" height="${L.H}" fill="url(#sea)"/><g class="grat">${g}</g>`;
     L.lands.forEach(ld => {
       const [cx, cy, rx, ry] = ld.c, items = ld.at || ld.isles, isles = !!ld.isles;
