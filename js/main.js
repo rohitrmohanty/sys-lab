@@ -359,21 +359,31 @@ function renderFlash(c) {
   draw();
 }
 
-// Wrong options come from the same topic first, so you learn to tell look-alikes apart.
-function ordered(c) {
-  const pool = c.deck.cards.filter(o => o.id !== c.id);
-  return shuffle(pool.filter(o => o.tag === c.tag)).concat(shuffle(pool.filter(o => o.tag !== c.tag)));
+// Wrong options are the closest look-alikes: similar wording, same first word, same topic and similar length,
+// so you cannot get there by elimination. A little randomness keeps them varied from run to run.
+const toks = t => (t.toLowerCase().match(/[a-z0-9_.\/-]+/g) || []);
+function sim(a, b) {
+  const A = toks(a), B = toks(b); if (!A.length || !B.length) return 0;
+  const sa = new Set(A), sb = new Set(B); let hit = 0; sa.forEach(t => { if (sb.has(t)) hit++; });
+  const jac = hit / (sa.size + sb.size - hit);
+  const first = A[0] === B[0] ? 1 : 0, two = first && A[1] && A[1] === B[1] ? 1 : 0;
+  const lr = Math.min(a.length, b.length) / Math.max(a.length, b.length);
+  return 3 * jac + 1.5 * first + 1 * two + 1.5 * lr;
 }
-function distractors(c, n) {
-  const bad = new Set([c.a, ...c.x]), seen = new Set(), out = [];
-  for (const o of ordered(c)) { if (bad.has(o.a) || seen.has(o.a)) continue; seen.add(o.a); out.push(o.a); if (out.length === n) break; }
-  return out;
+function closest(c, n, field, base, skip) {
+  const pool = c.deck.cards.filter(o => o.id !== c.id && !skip.has(o[field]));
+  const seen = new Set(), cand = [];
+  pool.forEach(o => {
+    if (seen.has(o[field])) return; seen.add(o[field]);
+    const lr = Math.min(o[field].length, base.length) / Math.max(o[field].length, base.length);
+    cand.push({ v: o[field], lr, sc: sim(o[field], base) + (o.tag === c.tag ? 1.5 : 0) + (field === 'q' ? 3 * sim(o.a, c.a) / 3 : 0) + Math.random() * 0.8 });
+  });
+  let good = cand.filter(x => x.lr >= 0.4);
+  if (!good.length) good = cand.filter(x => x.lr >= 0.2).length ? cand.filter(x => x.lr >= 0.2) : cand;
+  return good.sort((x, y) => y.sc - x.sc).slice(0, n).map(x => x.v);
 }
-function revOptions(c, n) {
-  const bad = new Set([c.a, ...c.x]), seen = new Set([c.q]), out = [];
-  for (const o of ordered(c)) { if (bad.has(o.a) || seen.has(o.q)) continue; seen.add(o.q); out.push(o.q); if (out.length === n) break; }
-  return out;
-}
+function distractors(c, n) { return closest(c, n, 'a', c.a, new Set([c.a, ...c.x])); }
+function revOptions(c, n) { return closest(c, n, 'q', c.q, new Set([c.q])); }
 
 function choiceView(c, prompt, opts, correct, mono) {
   let done = false;
@@ -394,7 +404,7 @@ function choiceView(c, prompt, opts, correct, mono) {
   };
 }
 const renderTap = c => choiceView(c, `<div class="q">${esc(c.q)}</div>`, shuffle([c.a, ...distractors(c, 3)]), c.a, true);
-const renderReverse = c => choiceView(c, `<div class="big">${esc(c.a)}</div><div class="sub" style="margin:0">What does this do or answer?</div>`, shuffle([c.q, ...revOptions(c, 3)]), c.q, false);
+const renderReverse = c => c.deck.cards.some(o => o !== c && o.a === c.a) ? renderTap(c) : choiceView(c, `<div class="big">${esc(c.a)}</div><div class="sub" style="margin:0">What does this do or answer?</div>`, shuffle([c.q, ...revOptions(c, 3)]), c.q, false);
 
 function renderType(c) {
   let checked = false;
