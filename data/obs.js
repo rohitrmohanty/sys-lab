@@ -28,5 +28,8 @@
     ['alerts', `Alert rule field: how long the condition must hold before firing`, `for`],
     ['alerts', `Alertmanager component that sends alerts to receivers like your phone`, `receiver`, ``, [`receivers`]],
     ['alerts', `A pager-worthy alert should be...`, `actionable`, `If you can't act on it, it's noise. Alert on symptoms users feel, and keep the rest as dashboards.`],
+    ['alerts', `kube-state-metrics metric counting failed pods of a Job`, `kube_job_status_failed`, `Lab idea: alert when it is above 0.`],
+    ['alerts', `PromQL: Jobs with at least one failed pod`, `kube_job_status_failed > 0`],
+    ['alerts', `kube-state-metrics metric with a CronJob's last successful run time`, `kube_cronjob_status_last_successful_time`, `Alert when time() minus it exceeds the schedule gap, to catch a missed run.`],
   ]
 });

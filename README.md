@@ -4,7 +4,9 @@ A reference book and practice trainer for [lands-between-lab](https://github.com
 
 ## The tome
 
-The contents page mirrors the lab: Part I (two hosts), Part II (all four), the side quests, and an appendix of decks by tool.
+The contents page mirrors the lab: Part I (two hosts), Part II (all four), Part III (workloads: cronjobs, Flink jobs, services and BFFs), the side quests, and an appendix of decks by tool.
+
+Part III is the code that runs on the lab. Go covers BFFs and cronjobs, Python covers behave and WireMock for testing, and Java covers Kafka, Flink jobs and Spring Boot services. These chapters are not from the lab repo, so they have no lab file link.
 
 Each chapter is one lab branch. Every skill in it shows what the lab asks you to do and its proof, then lists **Know first** topics: the commands and facts you need before you attempt it, with notes. Open a topic to read its cards. Each deck page is the same material sorted by tool, with a filter, and shows which lab skills use each topic.
 
@@ -42,6 +44,6 @@ Decks live in `data/*.js`. A card is `[tag, prompt, answer, note, [alternative a
 
 ## Link cards to lab skills
 
-`data/tome.js` lists the lab's chapters and skills (generated from the lab repo). Each skill's `prep` is a list of `"deck:tag"` topics. Add a topic to a skill and its cards show up under **Know first** and in that skill's practice set.
+`data/tome.js` lists the lab's chapters and skills (generated from the lab repo), plus the Part III workload chapters written by hand. Each skill's `prep` is a list of `"deck:tag"` topics. Add a topic to a skill and its cards show up under **Know first** and in that skill's practice set.
 
 Run `node tools_validate.js` to check the card data.

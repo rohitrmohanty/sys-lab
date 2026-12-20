@@ -13,6 +13,11 @@ window.TOME = {
    "why": "Adds hester and huang for quorum, ARM and a GPU."
   },
   {
+   "id": "code",
+   "title": "Part III: workloads",
+   "why": "The code that runs on the lab: cronjobs, Flink jobs, services and BFFs. Go, Python and Java, tied to the platform underneath."
+  },
+  {
    "id": "side",
    "title": "Side quests",
    "why": "Security, Privacy, Upkeep and Watch earn badges."
@@ -663,6 +668,341 @@ window.TOME = {
      "prep": [
       "go:types",
       "go:basics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cronjobs",
+   "title": "Cronjobs",
+   "part": "code",
+   "aws": "EventBridge Scheduler, ECS scheduled tasks",
+   "file": "",
+   "why": "Work that runs on a schedule and exits. Go for the job itself, Kubernetes to run it, alerts to know when it breaks.",
+   "skills": [
+    {
+     "id": "cj-manifest",
+     "title": "Schedule it",
+     "do": "Write a CronJob that runs your job image nightly, with concurrencyPolicy Forbid, a history limit and a deadline.",
+     "proof": "`kubectl create job --from=cronjob/nightly manual-1` runs to Completed, and a second one started during a run is skipped.",
+     "prep": [
+      "k8s:cronjob",
+      "shell:control"
+     ]
+    },
+    {
+     "id": "cj-binary",
+     "title": "A job that exits cleanly",
+     "do": "Build a Go binary that does one unit of work, logs a summary and exits 0 on success or 1 on failure.",
+     "proof": "`echo $?` prints 0 normally and 1 with the database stopped, and the pod shows Completed or Error to match.",
+     "prep": [
+      "go:cron",
+      "go:errors",
+      "go:basics"
+     ]
+    },
+    {
+     "id": "cj-idem",
+     "title": "Safe to run twice",
+     "do": "Give the job a --date flag and make it idempotent, so a retry or a backfill never double-counts.",
+     "proof": "Running the same date twice leaves the data identical, and a backfill for last week works.",
+     "prep": [
+      "go:cron",
+      "go:tooling"
+     ]
+    },
+    {
+     "id": "cj-signals",
+     "title": "Stops on SIGTERM",
+     "do": "Pass a context from signal.NotifyContext through the work, so a terminating pod stops cleanly.",
+     "proof": "`kubectl delete pod` mid-run logs a clean stop within the grace period, with no half-written output.",
+     "prep": [
+      "go:cron",
+      "go:concurrency"
+     ]
+    },
+    {
+     "id": "cj-retry",
+     "title": "Retry without hammering",
+     "do": "Retry a flaky dependency with exponential backoff and a cap, and let backoffLimit handle the rest.",
+     "proof": "With the dependency down, the log shows doubling gaps, then the pod exits 1 and the Job retries.",
+     "prep": [
+      "go:cron"
+     ]
+    },
+    {
+     "id": "cj-alert",
+     "title": "Know when it fails or goes missing",
+     "do": "Alert on failed Jobs and on a CronJob that has not succeeded recently.",
+     "proof": "A job forced to fail fires an alert within two minutes, and a suspended CronJob fires the missed-run alert.",
+     "prep": [
+      "obs:alerts",
+      "obs:metrics",
+      "k8s:cronjob"
+     ]
+    },
+    {
+     "id": "cj-java",
+     "title": "Scheduled work inside a service",
+     "do": "Know when a Spring @Scheduled method is fine and when it should be a CronJob.",
+     "proof": "You can say why a @Scheduled job runs three times in a 3-replica Deployment, and two ways to fix it.",
+     "prep": [
+      "java:spring"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flink",
+   "title": "Flink jobs",
+   "part": "code",
+   "aws": "Managed Service for Apache Flink",
+   "file": "",
+   "why": "Stateful stream processing on Kafka. Java for the job, Kafka for the data, Kubernetes for running it.",
+   "skills": [
+    {
+     "id": "fl-pipeline",
+     "title": "Kafka in, Kafka out",
+     "do": "Write a DataStream job that reads one topic, transforms the records and writes another topic.",
+     "proof": "Records produced to the input topic appear transformed on the output topic.",
+     "prep": [
+      "java:flink",
+      "java:kafka",
+      "java:build"
+     ]
+    },
+    {
+     "id": "fl-eventtime",
+     "title": "Event time and watermarks",
+     "do": "Use event time with bounded out-of-orderness and a tumbling window.",
+     "proof": "Events sent out of order inside the bound land in the right window, and later ones go to the late path.",
+     "prep": [
+      "java:flink"
+     ]
+    },
+    {
+     "id": "fl-state",
+     "title": "Keyed state",
+     "do": "Count events per key with ValueState in a KeyedProcessFunction.",
+     "proof": "Counts are right per key, and survive a restart from a savepoint.",
+     "prep": [
+      "java:flink"
+     ]
+    },
+    {
+     "id": "fl-snap",
+     "title": "Checkpoints and savepoints",
+     "do": "Turn on checkpointing, set uids on operators, take a savepoint, and restore from it.",
+     "proof": "Stop with a savepoint, start with `-s`, and the job resumes from the same offsets and state.",
+     "prep": [
+      "java:flinkops",
+      "java:flink"
+     ]
+    },
+    {
+     "id": "fl-eos",
+     "title": "Exactly-once to Kafka",
+     "do": "Use a transactional Kafka sink and read_committed consumers downstream.",
+     "proof": "Killing a TaskManager mid-run produces no duplicate records in the output topic.",
+     "prep": [
+      "java:flink",
+      "java:kafka"
+     ]
+    },
+    {
+     "id": "fl-deploy",
+     "title": "Deploy on Kubernetes",
+     "do": "Run the job as a FlinkDeployment under the Flink Kubernetes Operator, and upgrade it with the savepoint upgrade mode.",
+     "proof": "`kubectl get flinkdeployment` shows the job RUNNING after an upgrade, with state kept.",
+     "prep": [
+      "java:flinkops",
+      "k8s:kubectl",
+      "k8s:workloads"
+     ]
+    },
+    {
+     "id": "fl-observe",
+     "title": "Watch it",
+     "do": "Export job metrics, then watch checkpoint duration, backpressure and consumer lag.",
+     "proof": "You can name which metric moves first when the sink slows down.",
+     "prep": [
+      "obs:metrics",
+      "java:flinkops",
+      "java:kafka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "services",
+   "title": "Services",
+   "part": "code",
+   "aws": "ECS, EKS services",
+   "file": "",
+   "why": "Long-running Java services that serve HTTP and consume Kafka, and that Kubernetes can start, probe and stop safely.",
+   "skills": [
+    {
+     "id": "sv-rest",
+     "title": "A REST service",
+     "do": "Build a Spring Boot service with GET and POST endpoints, validated bodies and clear error responses.",
+     "proof": "`curl` returns JSON for a good call and 400 with a message for a bad one.",
+     "prep": [
+      "java:spring",
+      "java:basics"
+     ]
+    },
+    {
+     "id": "sv-kafka",
+     "title": "Consume and produce",
+     "do": "Read a topic with @KafkaListener, write another with KafkaTemplate, and make the handler idempotent.",
+     "proof": "Replaying the topic from the start leaves the results unchanged.",
+     "prep": [
+      "java:kafka",
+      "java:spring"
+     ]
+    },
+    {
+     "id": "sv-dlt",
+     "title": "Park the poison message",
+     "do": "Send a record that keeps failing to a dead-letter topic after a few retries.",
+     "proof": "A malformed record lands in the dead-letter topic and the consumer keeps going.",
+     "prep": [
+      "java:kafka"
+     ]
+    },
+    {
+     "id": "sv-probes",
+     "title": "Config and probes",
+     "do": "Keep config in application.yml and environment variables, and expose liveness and readiness probes.",
+     "proof": "The readiness endpoint reports DOWN while a dependency is down, and the pod leaves the Service.",
+     "prep": [
+      "java:spring",
+      "k8s:objects",
+      "k8s:debug"
+     ]
+    },
+    {
+     "id": "sv-shutdown",
+     "title": "Graceful shutdown",
+     "do": "Turn on graceful shutdown and close the Kafka consumer cleanly.",
+     "proof": "A rolling update drops no requests, and the consumer group rebalances once.",
+     "prep": [
+      "java:spring",
+      "java:kafka",
+      "k8s:workloads"
+     ]
+    },
+    {
+     "id": "sv-test",
+     "title": "Test it",
+     "do": "Test the web layer with MockMvc and the downstream calls with WireMock.",
+     "proof": "The tests pass offline, and fail when a stub returns an error.",
+     "prep": [
+      "java:test"
+     ]
+    },
+    {
+     "id": "sv-container",
+     "title": "Run it in a container",
+     "do": "Package the jar in an image with the JVM sized from container memory.",
+     "proof": "The pod stays under its memory limit under load, with no OOMKilled.",
+     "prep": [
+      "java:build",
+      "docker:dockerfile",
+      "k8s:scheduling"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bffs",
+   "title": "BFFs",
+   "part": "code",
+   "aws": "API Gateway, AppSync",
+   "file": "",
+   "why": "Go services that shape several backends into one answer for one client, with deadlines, partial failure and contract tests.",
+   "skills": [
+    {
+     "id": "bf-handler",
+     "title": "Handlers and routing",
+     "do": "Write a Go BFF with a ServeMux, path values, JSON in and out, and middleware for logging.",
+     "proof": "`curl /orders/1` returns the shaped JSON, and bad input returns 400.",
+     "prep": [
+      "go:bff",
+      "go:basics"
+     ]
+    },
+    {
+     "id": "bf-fanout",
+     "title": "Fan out with deadlines",
+     "do": "Call two or three backends in parallel with errgroup and a shared deadline, then merge the results.",
+     "proof": "Total latency is close to the slowest backend, not the sum, and cancelling the request cancels the calls.",
+     "prep": [
+      "go:bff",
+      "go:concurrency"
+     ]
+    },
+    {
+     "id": "bf-partial",
+     "title": "Survive a slow backend",
+     "do": "Set client timeouts, and return a degraded response when an optional backend fails.",
+     "proof": "A backend delayed past the timeout gives a fast response with that part marked unavailable.",
+     "prep": [
+      "go:bff",
+      "net:http"
+     ]
+    },
+    {
+     "id": "bf-stub",
+     "title": "Stub the backends",
+     "do": "Run WireMock as the downstream services, with stubs in mappings files and a reset between tests.",
+     "proof": "The BFF runs against WireMock with no real service, and unmatched requests show up in the admin API.",
+     "prep": [
+      "python:wiremock"
+     ]
+    },
+    {
+     "id": "bf-behave",
+     "title": "Contract tests with behave",
+     "do": "Write behave features that call the BFF while WireMock plays the backends.",
+     "proof": "`behave --tags=@bff` passes, and fails when you remove a stub or change a field.",
+     "prep": [
+      "python:behave",
+      "python:wiremock"
+     ]
+    },
+    {
+     "id": "bf-faults",
+     "title": "Break it on purpose",
+     "do": "Use WireMock delays and faults to prove the timeouts, retries and degraded responses.",
+     "proof": "Each fault gives the status and body your feature says it should: 502, 504 or degraded 200.",
+     "prep": [
+      "python:wiremock",
+      "go:bff",
+      "net:http"
+     ]
+    },
+    {
+     "id": "bf-observe",
+     "title": "Metrics and logs",
+     "do": "Expose /metrics and log structured lines with a request id.",
+     "proof": "You can find one slow request in the logs and its latency in Grafana.",
+     "prep": [
+      "go:bff",
+      "obs:metrics",
+      "obs:logs"
+     ]
+    },
+    {
+     "id": "bf-ship",
+     "title": "Ship it",
+     "do": "Build a static binary, a minimal image and a Deployment with probes and limits.",
+     "proof": "The image is small, the pod is Ready, and a rolling update drops no requests.",
+     "prep": [
+      "go:cron",
+      "go:tooling",
+      "docker:dockerfile",
+      "k8s:workloads"
      ]
     }
    ]

@@ -121,7 +121,7 @@ function homeView() {
   app.innerHTML = `
     <div class="crumb">Companion to the Lands Between Lab</div>
     <h1>The Lands Between Tome</h1>
-    <p class="sub">Everything you need to know before each skill in the lab, as a reference you can read and a trainer you can practise with.</p>
+    <p class="sub">Everything you need to know before each skill in the lab, and for the cronjobs, Flink jobs, services and BFFs that run on it. A reference you can read and a trainer you can practise with.</p>
     <div class="stats">
       <div class="stat"><b>${streak()}</b><span>day streak</span></div>
       <div class="stat"><b>${S.days[dayKey()] || 0}</b><span>answers today</span></div>
@@ -145,7 +145,7 @@ function chapterView(ch) {
     <a class="crumb" href="#/">← Contents</a>
     <h1>${i + 1}. ${esc(ch.title)}</h1>
     <p class="sub">${esc(ch.why)}${ch.aws ? ` <i>Cloud twin: ${esc(ch.aws)}.</i>` : ''}</p>
-    <div class="row left" style="margin-top:0"><button class="btn primary" data-p="ch:${ch.id}">Practise this chapter (${cs.length})</button><a class="btn" href="${esc(TOME.repo)}/blob/main/${esc(ch.file)}">Lab skills</a></div>
+    <div class="row left" style="margin-top:0"><button class="btn primary" data-p="ch:${ch.id}">Practise this chapter (${cs.length})</button>${ch.file ? `<a class="btn" href="${esc(TOME.repo)}/blob/main/${esc(ch.file)}">Lab skills</a>` : ''}</div>
     <p class="hint">${st.strong} strong · ${st.shaky + st.weak} learning · ${st.fresh} new. Each skill lists what to know first. Open a topic to read its cards.</p>
     ${ch.skills.map((s, j) => `
       <section class="skill" id="${esc(s.id)}">
