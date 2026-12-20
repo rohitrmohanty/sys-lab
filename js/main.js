@@ -141,6 +141,7 @@ function homeView() {
 function refList(cards) {
   return `<div class="list">${cards.map(c => `<div class="item"><div><span class="dot ${cstat(c)}"></span>${esc(c.q)}${c.n ? `<small>${esc(c.n)}</small>` : ''}</div><div><code>${esc(c.a)}</code>${c.x.length ? `<small>also: ${c.x.map(esc).join(' · ')}</small>` : ''}</div></div>`).join('')}</div>`;
 }
+const LAB_SITE = 'https://rohitrmohanty.github.io/lands-between-lab/';
 const VIEWS = [['golden', 'Golden Order', 'Build it'], ['flame', 'Frenzied Flame', 'Attack it'], ['stars', 'Age of Stars', 'Catch it']];
 function skillBody(s, v) {
   const line = (k, t) => `<p><b class="k">${k}</b> ${esc(t)}</p>`;
@@ -161,7 +162,7 @@ function chapterView(ch) {
     <a class="crumb" href="#/">← Contents</a>
     <h1>${i + 1}. ${esc(ch.title)}</h1>
     <p class="sub">${esc(ch.why)}${ch.aws ? ` <i>Cloud twin: ${esc(ch.aws)}.</i>` : ''}</p>
-    <div class="row left" style="margin-top:0"><button class="btn primary" data-p="ch:${ch.id}">Practise this chapter (${cs.length})</button>${ch.file ? `<a class="btn" href="${esc(TOME.repo)}/blob/main/${esc(ch.file)}">Lab skills</a>` : ''}</div>
+    <div class="row left" style="margin-top:0"><button class="btn primary" data-p="ch:${ch.id}">Practise this chapter (${cs.length})</button>${ch.file ? `<a class="btn" href="${LAB_SITE}#${esc(ch.id)}${v === 'golden' ? '' : '-' + (v === 'flame' ? 'flame' : 'stars')}" target="_blank" rel="noopener">Open in the lab: ${esc(VIEWS.find(x => x[0] === v)[1])}</a><a class="btn" href="${esc(TOME.repo)}/blob/main/${esc(ch.file)}" target="_blank" rel="noopener">Edit skills (GitHub)</a>` : ''}</div>
     <p class="hint">${st.strong} strong · ${st.shaky + st.weak} learning · ${st.fresh} new. Each skill lists what to know first. Open a topic to read its cards.</p>
     <div class="chips views" role="group" aria-label="View">${VIEWS.map(x => `<button class="chip" data-v="${x[0]}" aria-pressed="${x[0] === v}">${x[1]} <small>${x[2]}</small></button>`).join('')}</div>
     <p class="hint">${v === 'golden' ? 'Build it: why it matters, what to do, how to prove it and how to break it.' : v === 'flame' ? 'The same skill from an attacker’s side. Probe only machines and networks you own.' : 'How you would see that attack and what to do first.'}</p>
