@@ -139,7 +139,21 @@ function homeView() {
 function refList(cards) {
   return `<div class="list">${cards.map(c => `<div class="item"><div><span class="dot ${cstat(c)}"></span>${esc(c.q)}${c.n ? `<small>${esc(c.n)}</small>` : ''}</div><div><code>${esc(c.a)}</code>${c.x.length ? `<small>also: ${c.x.map(esc).join(' · ')}</small>` : ''}</div></div>`).join('')}</div>`;
 }
+const VIEWS = [['golden', 'Golden Order', 'Build it'], ['flame', 'Frenzied Flame', 'Attack it'], ['stars', 'Age of Stars', 'Catch it']];
+function skillBody(s, v) {
+  const line = (k, t) => `<p><b class="k">${k}</b> ${esc(t)}</p>`;
+  if (v === 'flame') {
+    const a = s.attack; if (!a) return '<p class="hint">No attack surface recorded.</p>';
+    return `<p><span class="chip surf ${esc(a.surface)}">${esc(a.surface)} surface</span></p>${line('Why', a.why)}${line('Try', a.try)}${line('Fix', a.fix)}`;
+  }
+  if (v === 'stars') {
+    const d = s.defend; if (!d) return '<p class="hint">Nothing to catch: this skill has no attack surface.</p>';
+    return `${line('Signal', d.signal)}${line('Alert', d.alert)}${line('Respond', d.respond)}`;
+  }
+  return `${s.why ? `<p class="why">${esc(s.why)}</p>` : ''}<p>${esc(s.do)}</p><p class="proof"><b>Proof</b> ${esc(s.proof)}</p>${s.break ? `<p class="proof"><b>Break it</b> ${esc(s.break)}</p>` : ''}`;
+}
 function chapterView(ch) {
+  const v = S.view || 'golden';
   const i = TOME.chapters.indexOf(ch), prev = TOME.chapters[i - 1], nxt = TOME.chapters[i + 1], cs = chapterCards(ch), st = setStats(cs);
   app.innerHTML = `
     <a class="crumb" href="#/">← Contents</a>
@@ -147,16 +161,18 @@ function chapterView(ch) {
     <p class="sub">${esc(ch.why)}${ch.aws ? ` <i>Cloud twin: ${esc(ch.aws)}.</i>` : ''}</p>
     <div class="row left" style="margin-top:0"><button class="btn primary" data-p="ch:${ch.id}">Practise this chapter (${cs.length})</button>${ch.file ? `<a class="btn" href="${esc(TOME.repo)}/blob/main/${esc(ch.file)}">Lab skills</a>` : ''}</div>
     <p class="hint">${st.strong} strong · ${st.shaky + st.weak} learning · ${st.fresh} new. Each skill lists what to know first. Open a topic to read its cards.</p>
+    <div class="chips views" role="group" aria-label="View">${VIEWS.map(x => `<button class="chip" data-v="${x[0]}" aria-pressed="${x[0] === v}">${x[1]} <small>${x[2]}</small></button>`).join('')}</div>
+    <p class="hint">${v === 'golden' ? 'Build it: why it matters, what to do, how to prove it and how to break it.' : v === 'flame' ? 'The same skill from an attacker’s side. Probe only machines and networks you own.' : 'How you would see that attack and what to do first.'}</p>
     ${ch.skills.map((s, j) => `
       <section class="skill" id="${esc(s.id)}">
         <header><h3>${i + 1}.${j + 1} ${esc(s.title)}</h3><span class="sid">${esc(s.id)}</span></header>
-        <p>${esc(s.do)}</p>
-        <p class="proof"><b>Proof</b> ${esc(s.proof)}</p>
-        ${s.prep.map(k => { const cc = keyCards[k] || [], ss = setStats(cc); return `<details><summary>Know first: ${esc(keyTitle(k))}<small>${ss.strong}/${ss.total} strong</small></summary>${refList(cc)}</details>`; }).join('')}
+        ${skillBody(s, v)}
+        ${v !== 'golden' ? '' : s.prep.map(k => { const cc = keyCards[k] || [], ss = setStats(cc); return `<details><summary>Know first: ${esc(keyTitle(k))}<small>${ss.strong}/${ss.total} strong</small></summary>${refList(cc)}</details>`; }).join('')}
         <div class="row left"><button class="btn small" data-p="sk:${esc(s.id)}">Practise this skill (${skillCards(s).length})</button></div>
       </section>`).join('')}
     <div class="row" style="justify-content:space-between">${prev ? `<a class="btn" href="#/ch/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${nxt ? `<a class="btn" href="#/ch/${nxt.id}">${esc(nxt.title)} →</a>` : ''}</div>`;
   bindPractice();
+  app.querySelectorAll('.views .chip').forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); chapterView(ch); });
 }
 
 /* ---------- deck reference ---------- */

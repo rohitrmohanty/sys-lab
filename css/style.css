@@ -122,3 +122,10 @@ input[type=search], input[type=text], select { font: 15px var(--mono); backgroun
 .missed small { color: var(--muted); }
 .why { font: 14px var(--mono); color: var(--muted); background: var(--panel2); border-radius: 8px; padding: 10px 12px; margin-top: 12px; text-align: left; }
 .used { font-size: 14px; color: var(--muted); margin: -4px 0 8px; }
+
+.views .chip small { opacity: .75; margin-left: 4px; }
+.skill .why { font-style: italic; color: var(--muted); }
+.skill .k { color: var(--accent); font-family: var(--display); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-right: 6px; }
+.chip.surf { cursor: default; font-size: 11px; text-transform: uppercase; }
+.chip.surf.high { border-color: #b4553f; color: #e0856f; }
+.chip.surf.low { border-color: var(--accent); color: var(--accent); }

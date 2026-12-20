@@ -47,3 +47,13 @@ Decks live in `data/*.js`. A card is `[tag, prompt, answer, note, [alternative a
 `data/tome.js` lists the lab's chapters and skills (generated from the lab repo), plus the Part III workload chapters written by hand. Each skill's `prep` is a list of `"deck:tag"` topics. Add a topic to a skill and its cards show up under **Know first** and in that skill's practice set.
 
 Run `node tools_validate.js` to check the card data.
+
+## The three views
+
+Every chapter page has the same three views as Lands Between Lab, and the choice is remembered:
+
+- **Golden Order**: build it. Why it matters, what to do, proof, how to break it, and the cards to know first.
+- **Frenzied Flame**: attack it. The attack surface, a safe thing to try and the fix.
+- **Age of Stars**: catch it. The signal, the alert and your first move.
+
+Lab skills take these from the lab's `data/*.json`. Part III skills are written in `data/tome.js` with the same fields.
