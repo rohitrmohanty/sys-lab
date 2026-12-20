@@ -437,10 +437,13 @@ function sim(a, b) {
 function closest(c, n, field, base, skip) {
   const pool = c.deck.cards.filter(o => o.id !== c.id && !skip.has(o[field]));
   const seen = new Set(), cand = [];
+  const pre = (x, y) => { let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++; return i / Math.max(x.length, y.length); };
   pool.forEach(o => {
     if (seen.has(o[field])) return; seen.add(o[field]);
-    const lr = Math.min(o[field].length, base.length) / Math.max(o[field].length, base.length);
-    cand.push({ v: o[field], lr, sc: sim(o[field], base) + (o.tag === c.tag ? 1.5 : 0) + (field === 'q' ? 3 * sim(o.a, c.a) / 3 : 0) + Math.random() * 0.8 });
+    const v = o[field], lr = Math.min(v.length, base.length) / Math.max(v.length, base.length);
+    // Look-alike answer, look-alike question, same topic, shared opening: the things that actually get confused.
+    const sc = 1.6 * sim(v, base) + 1.2 * sim(field === 'a' ? o.q : o.a, field === 'a' ? c.q : c.a) + (o.tag === c.tag ? 3 : 0) + 3 * pre(v.toLowerCase(), base.toLowerCase());
+    cand.push({ v, lr, sc: sc + Math.random() * 0.4 });
   });
   let good = cand.filter(x => x.lr >= 0.4);
   if (!good.length) good = cand.filter(x => x.lr >= 0.2).length ? cand.filter(x => x.lr >= 0.2) : cand;
