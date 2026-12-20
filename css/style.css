@@ -129,3 +129,22 @@ input[type=search], input[type=text], select { font: 15px var(--mono); backgroun
 .chip.surf { cursor: default; font-size: 11px; text-transform: uppercase; }
 .chip.surf.high { border-color: #b4553f; color: #e0856f; }
 .chip.surf.low { border-color: var(--accent); color: var(--accent); }
+
+.mapwrap { margin: 18px -6px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: 0 0 40px #0008 inset; }
+.tmap { display: block; width: 100%; height: auto; }
+.tmap .grat line { stroke: #d9a93f; stroke-opacity: .06; stroke-width: 1; }
+.tmap .shelf { fill: #d9a93f; fill-opacity: .05; stroke: #d9a93f; stroke-opacity: .18; stroke-dasharray: 4 5; }
+.tmap .land { fill: url(#land); stroke: var(--accent); stroke-opacity: .7; stroke-width: 1.6; }
+.tmap .ridge { fill: none; stroke: var(--accent); stroke-opacity: .12; }
+.tmap .land-name { font-family: var(--display); fill: var(--accent); letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.tmap .compass circle, .tmap .compass path { fill: none; stroke: var(--accent); stroke-opacity: .5; }
+.tmap .compass text { fill: var(--accent); font-family: var(--display); }
+.tmap .mk { cursor: pointer; }
+.tmap .mk text { fill: var(--ink); font-family: var(--body); paint-order: stroke; stroke: #0b0804; stroke-width: 4px; }
+.tmap .mk .halo { fill: var(--accent); fill-opacity: 0; transition: fill-opacity .2s; }
+.tmap .mk:hover .halo, .tmap .mk:focus .halo { fill-opacity: .25; }
+.tmap .mk .pin { fill: #3a2a0f; stroke: var(--accent); stroke-width: 2; }
+.tmap .mk.part .pin { fill: #8a6a22; }
+.tmap .mk.done .pin { fill: var(--accent-hi); stroke: #fff6d8; }
+.tmap .mk.done .halo { fill-opacity: .18; }
+body { background-image: linear-gradient(#d9a93f0a 1px, transparent 1px), linear-gradient(90deg, #d9a93f0a 1px, transparent 1px), radial-gradient(1200px 600px at 50% -200px, #2a1d09 0%, var(--bg) 60%); background-size: 64px 64px, 64px 64px, auto; background-attachment: fixed; }

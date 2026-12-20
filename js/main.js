@@ -128,6 +128,8 @@ function homeView() {
       <div class="stat"><b>${st.strong}</b><span>of ${st.total} strong</span></div>
       <div class="stat"><b>${st.due}</b><span>due for review</span></div>
     </div>
+    <div class="mapwrap">${window.tomeMap(TOME, ch => setStats(chapterCards(ch)))}</div>
+    <p class="hint" style="text-align:center">Tap a place to open its chapter. Gold is strong, dim is new.</p>
     ${todayCard()}
     ${TOME.parts.map(part).join('')}
     <h2>Appendix: the decks</h2><p class="sub">The same cards sorted by tool. Useful when you want to read or practise one subject on its own.</p>

@@ -59,3 +59,7 @@ Every chapter page has the same three views as Lands Between Lab, and the choice
 Lab skills take these from the lab's `data/*.json`. Part III skills are written in `data/tome.js` with the same fields.
 
 The Frenzied Flame and Age of Stars views also have their own decks (`data/flame.js`, `data/stars.js`), one topic per skill. They are generated from the tome, and "Practise this skill" and Today include them after the build cards.
+
+## The map
+
+The home page opens on a generated map (`js/map.js`). Each Part is a land, each chapter a place on it, and the pin brightens as you learn its cards. To move a place, change its coordinates in `LAY`.
