@@ -18,7 +18,7 @@ const secs = ms => (ms / 1000).toFixed(1) + 's';
 const TOME = window.TOME || { parts: [], chapters: [], bosses: [], repo: '' };
 const decks = (window.DECKS || []).map(d => {
   d.cards = d.cards.map(c => {
-    const o = { tag: c[0], q: c[1], a: c[2], n: c[3] || '', x: c[4] || [], f: c[5] || [] };
+    const o = { tag: c[0], q: c[1], a: c[2], n: c[3] || '', x: c[4] || [], f: Array.isArray(c[5]) ? c[5] : (c[5] && c[5].only) || [], closed: !!(c[5] && c[5].only), not: (c[5] && c[5].not) || [] };
     o.id = d.id + ':' + hash(o.q); o.deck = d;
     o.typeable = o.a.length <= 80 && o.a.indexOf('\n') < 0;
     return o;
@@ -424,6 +424,7 @@ function renderFlash(c) {
 // Wrong options are the closest look-alikes: similar wording, same first word, same topic and similar length,
 // so you cannot get there by elimination. A little randomness keeps them varied from run to run.
 const toks = t => (t.toLowerCase().match(/[a-z0-9_.\/-]+/g) || []);
+function jacc(a, b) { const A = new Set(toks(a)), B = new Set(toks(b)); let h = 0; A.forEach(t => { if (B.has(t)) h++; }); return A.size + B.size ? h / (A.size + B.size - h) : 0; }
 function sim(a, b) {
   const A = toks(a), B = toks(b); if (!A.length || !B.length) return 0;
   const sa = new Set(A), sb = new Set(B); let hit = 0; sa.forEach(t => { if (sb.has(t)) hit++; });
@@ -435,14 +436,18 @@ function sim(a, b) {
   return 3 * jac + 1.5 * first + 1 * two + 1.5 * lr + shape;
 }
 function closest(c, n, field, base, skip) {
-  const pool = c.deck.cards.filter(o => o.id !== c.id && !skip.has(o[field]));
+  // View decks (flame, stars) group cards by skill; compare like with like instead: probes with probes, alerts with alerts.
+  const kindOf = q => q.split(' ').slice(0, 2).join(' ');
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, '');
+  const nearDup = v => c.deck.bykind && (norm(v).includes(norm(base)) || norm(base).includes(norm(v)) || jacc(v, base) >= 0.5);
+  const pool = c.deck.cards.filter(o => o.id !== c.id && !skip.has(o[field]) && (!c.deck.bykind || kindOf(o.q) === kindOf(c.q)) && !nearDup(o[field]));
   const seen = new Set(), cand = [];
   const pre = (x, y) => { let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++; return i / Math.max(x.length, y.length); };
   pool.forEach(o => {
     if (seen.has(o[field])) return; seen.add(o[field]);
     const v = o[field], lr = Math.min(v.length, base.length) / Math.max(v.length, base.length);
     // Look-alike answer, look-alike question, same topic, shared opening: the things that actually get confused.
-    const sc = 1.6 * sim(v, base) + 1.2 * sim(field === 'a' ? o.q : o.a, field === 'a' ? c.q : c.a) + (o.tag === c.tag ? 3 : 0) + 3 * pre(v.toLowerCase(), base.toLowerCase());
+    const sc = 1.6 * sim(v, base) + 1.2 * sim(field === 'a' ? o.q : o.a, field === 'a' ? c.q : c.a) + (!c.deck.bykind && o.tag === c.tag ? 3 : 0) + 3 * pre(v.toLowerCase(), base.toLowerCase());
     cand.push({ v, lr, sc: sc + Math.random() * 0.4 });
   });
   let good = cand.filter(x => x.lr >= 0.4);
@@ -450,10 +455,11 @@ function closest(c, n, field, base, skip) {
   return good.sort((x, y) => y.sc - x.sc).slice(0, n).map(x => x.v);
 }
 function distractors(c, n) {
-  const bad = new Set([c.a, ...c.x]), hand = shuffle(c.f.filter(v => !bad.has(v))).slice(0, n);
+  const bad = new Set([c.a, ...c.x, ...c.not]), hand = shuffle(c.f.filter(v => !bad.has(v))).slice(0, n);
+  if (c.closed) return hand;
   return hand.concat(hand.length < n ? closest(c, n - hand.length, 'a', c.a, new Set([...bad, ...hand])) : []);
 }
-function revOptions(c, n) { return closest(c, n, 'q', c.q, new Set([c.q])); }
+function revOptions(c, n) { const not = new Set(c.not); return closest(c, n, 'q', c.q, new Set([c.q, ...c.deck.cards.filter(o => not.has(o.a)).map(o => o.q)])); }
 
 function choiceView(c, prompt, opts, correct, mono) {
   let done = false;
@@ -474,7 +480,7 @@ function choiceView(c, prompt, opts, correct, mono) {
   };
 }
 const renderTap = c => choiceView(c, `<div class="q">${esc(c.q)}</div>`, shuffle([c.a, ...distractors(c, 3)]), c.a, true);
-const renderReverse = c => c.deck.cards.some(o => o !== c && o.a === c.a) ? renderTap(c) : choiceView(c, `<div class="big">${esc(c.a)}</div><div class="sub" style="margin:0">What does this do or answer?</div>`, shuffle([c.q, ...revOptions(c, 3)]), c.q, false);
+const renderReverse = c => c.closed || c.deck.cards.some(o => o !== c && o.a === c.a) ? renderTap(c) : choiceView(c, `<div class="big">${esc(c.a)}</div><div class="sub" style="margin:0">What does this do or answer?</div>`, shuffle([c.q, ...revOptions(c, 3)]), c.q, false);
 
 function renderType(c) {
   let checked = false;

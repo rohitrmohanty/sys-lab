@@ -66,6 +66,11 @@ The home page opens on a generated map (`js/map.js`). Each Part is a land, each 
 
 ## Hand-written wrong options
 
-A card can carry a sixth field: a list of deliberate near-misses, such as the wrong flag, the wrong port or a swapped field. Tap mode uses these first and fills any gap with the closest look-alikes from the same deck. Network, Kubernetes, Go and Python have them. Never list a value that is also right.
+A card can carry a sixth field: a list of deliberate near-misses, such as the wrong flag, the wrong port or a swapped field. Tap mode uses these first and fills any gap with the closest look-alikes from the same deck. Every deck except the two view decks has them. Never list a value that is also right.
+
+The sixth field can also be an object:
+
+- `{"only": [...]}` for a closed set, such as `checkpoint` or `savepoint`, or a high, low or none surface. Only those options are shown, and Reverse mode asks it as Tap.
+- `{"not": [...]}` for answers that say nearly the same thing and must never be offered as wrong. The Frenzied Flame and Age of Stars decks get these generated, and they compare probes with probes and alerts with alerts.
 
     ["tools", "Send 4 pings to example.com", "ping -c 4 example.com", "", [], ["ping -n 4 example.com", "ping -4 example.com", "ping -c 1 example.com"]]
