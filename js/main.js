@@ -368,7 +368,9 @@ function sim(a, b) {
   const jac = hit / (sa.size + sb.size - hit);
   const first = A[0] === B[0] ? 1 : 0, two = first && A[1] && A[1] === B[1] ? 1 : 0;
   const lr = Math.min(a.length, b.length) / Math.max(a.length, b.length);
-  return 3 * jac + 1.5 * first + 1 * two + 1.5 * lr;
+  const shp = t => t.replace(/[0-9]+/g, '9').replace(/[A-Za-z_]+/g, 'a').replace(/\s+/g, ' ');
+  const shape = shp(a) === shp(b) ? 3 : 0;
+  return 3 * jac + 1.5 * first + 1 * two + 1.5 * lr + shape;
 }
 function closest(c, n, field, base, skip) {
   const pool = c.deck.cards.filter(o => o.id !== c.id && !skip.has(o[field]));
