@@ -57,3 +57,5 @@ Every chapter page has the same three views as Lands Between Lab, and the choice
 - **Age of Stars**: catch it. The signal, the alert and your first move.
 
 Lab skills take these from the lab's `data/*.json`. Part III skills are written in `data/tome.js` with the same fields.
+
+The Frenzied Flame and Age of Stars views also have their own decks (`data/flame.js`, `data/stars.js`), one topic per skill. They are generated from the tome, and "Practise this skill" and Today include them after the build cards.

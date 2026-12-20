@@ -34,7 +34,7 @@ decks.forEach(d => d.cards.forEach(c => (keyCards[d.id + ':' + c.tag] = keyCards
 const usedBy = {};
 TOME.chapters.forEach(ch => ch.skills.forEach(s => s.prep.forEach(k => (usedBy[k] = usedBy[k] || []).push({ ch, s }))));
 const keyTitle = k => { const [d, t] = k.split(':'); const dk = deckById(d); return (dk ? dk.title : d) + ' · ' + t; };
-const skillCards = s => uniq(s.prep.flatMap(k => keyCards[k] || []));
+const skillCards = s => uniq(s.prep.concat(['flame:' + s.id, 'stars:' + s.id]).flatMap(k => keyCards[k] || []));
 const chapterCards = ch => uniq(ch.skills.flatMap(skillCards));
 
 function scopeCards(scope) {
@@ -168,7 +168,7 @@ function chapterView(ch) {
         <header><h3>${i + 1}.${j + 1} ${esc(s.title)}</h3><span class="sid">${esc(s.id)}</span></header>
         ${skillBody(s, v)}
         ${v !== 'golden' ? '' : s.prep.map(k => { const cc = keyCards[k] || [], ss = setStats(cc); return `<details><summary>Know first: ${esc(keyTitle(k))}<small>${ss.strong}/${ss.total} strong</small></summary>${refList(cc)}</details>`; }).join('')}
-        <div class="row left"><button class="btn small" data-p="sk:${esc(s.id)}">Practise this skill (${skillCards(s).length})</button></div>
+        <div class="row left">${v === 'golden' ? `<button class="btn small" data-p="sk:${esc(s.id)}">Practise this skill (${skillCards(s).length})</button>` : (keyCards[(v === 'flame' ? 'flame:' : 'stars:') + s.id] || []).length ? `<button class="btn small" data-p="tg:${v === 'flame' ? 'flame' : 'stars'}:${esc(s.id)}">Practise ${v === 'flame' ? 'attacks' : 'alerts'} (${keyCards[(v === 'flame' ? 'flame:' : 'stars:') + s.id].length})</button>` : ''}</div>
       </section>`).join('')}
     <div class="row" style="justify-content:space-between">${prev ? `<a class="btn" href="#/ch/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${nxt ? `<a class="btn" href="#/ch/${nxt.id}">${esc(nxt.title)} →</a>` : ''}</div>`;
   bindPractice();
