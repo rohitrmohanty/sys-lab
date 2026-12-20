@@ -191,9 +191,22 @@ function todayPlan() {
   const weak = all.filter(c => cstat(c) === 'weak').length;
   // New cards come in lab order: chapter by chapter, skill by skill.
   const order = uniq(TOME.chapters.flatMap(chapterCards));
-  const fresh = order.filter(c => !S.cards[c.id]);
   const room = due.length > 25 || weak > 8 ? 3 : 10;
-  return { reviews: due.slice(0, 25), fresh: fresh.slice(0, room), dueTotal: due.length, weak, freshTotal: fresh.length };
+  // Building blocks: at most 3 new cards per topic a day, and none from a topic whose seen cards are mostly shaky.
+  const topicKey = c => c.deck.id + ':' + c.tag;
+  const seen = {}, wk = {};
+  all.forEach(c => { if (S.cards[c.id]) { const k = topicKey(c); seen[k] = (seen[k] || 0) + 1; if (cstat(c) === 'weak') wk[k] = (wk[k] || 0) + 1; } });
+  const taken = {}, fresh = [];
+  for (const c of order) {
+    if (S.cards[c.id]) continue;
+    const k = topicKey(c);
+    if (seen[k] && (wk[k] || 0) / seen[k] > 0.5) continue;
+    if ((taken[k] || 0) >= 3) continue;
+    taken[k] = (taken[k] || 0) + 1;
+    if (fresh.length < room) fresh.push(c);
+  }
+  const freshAll = order.filter(c => !S.cards[c.id]);
+  return { reviews: due.slice(0, 25), fresh, dueTotal: due.length, weak, freshTotal: freshAll.length };
 }
 function todayCard() {
   const p = todayPlan(), n = p.reviews.length + p.fresh.length;
@@ -203,7 +216,7 @@ function todayCard() {
     <div class="row left"><a class="btn primary" href="#/today">${n ? 'Start today (' + n + ')' : 'Nothing due'}</a><a class="btn" href="#/train">Free practice</a></div></div>`;
 }
 function startToday() {
-  const p = todayPlan(), queue = shuffle(p.reviews.concat(p.fresh));
+  const p = todayPlan(), queue = shuffle(p.reviews).concat(p.fresh);
   if (!queue.length) { app.innerHTML = '<a class="crumb" href="#/">← Contents</a><h1>All caught up</h1><p class="sub">Nothing is due and no new cards are waiting. Try <a href="#/train">free practice</a>, or read a chapter.</p>'; return; }
   begin({ mode: 'today', queue, today: true, quit: '#/', again: startToday });
 }

@@ -687,7 +687,7 @@ window.TOME = {
      "proof": "`kubectl create job --from=cronjob/nightly manual-1` runs to Completed, and a second one started during a run is skipped.",
      "prep": [
       "k8s:cronjob",
-      "shell:control"
+      "shell:cron"
      ]
     },
     {
