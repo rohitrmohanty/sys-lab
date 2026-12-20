@@ -158,3 +158,11 @@ body { background-image: linear-gradient(rgba(var(--accent-rgb), .04) 1px, trans
 .viewbar button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .top { flex-wrap: wrap; gap: 8px 14px; }
 @media (max-width: 700px) { .viewbar { order: 3; width: 100%; justify-content: center; } .top nav a { margin-left: 12px; } }
+
+.today .tl { font: 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.today .tcount { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 6px; color: var(--muted); }
+.today .tcount b { color: var(--ink); font-size: 22px; font-family: var(--display); margin-right: 4px; }
+.focus { display: flex; align-items: center; gap: 10px; }
+.focus span { font: 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.focus select { flex: 1; min-width: 0; background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: 16px var(--body); }
+.btn[disabled] { opacity: .45; cursor: default; }

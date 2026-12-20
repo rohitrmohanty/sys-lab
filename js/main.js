@@ -135,6 +135,7 @@ function homeView() {
     <h2>Appendix: the decks</h2><p class="sub">The same cards sorted by tool. Useful when you want to read or practise one subject on its own.</p>
     <ol class="toc">${decks.map(d => { const s = setStats(d.cards); return `<li><a class="toc-row" href="#/deck/${d.id}"><span class="num">${d.icon}</span><span><b>${esc(d.title)}</b><small>${esc(d.blurb)}</small></span><span class="pg">${s.strong}/${s.total} strong${barHtml(s)}</span></a></li>`; }).join('')}
       <li><a class="toc-row" href="#/subnet"><span class="num">🧮</span><span><b>Subnet Lab</b><small>Endless generated drills: masks, CIDR, network and broadcast addresses, binary.</small></span><span class="pg">generated</span></a></li></ol>`;
+  bindTodayHome();
 }
 
 /* ---------- chapter ---------- */
@@ -211,12 +212,28 @@ function deckView(d) {
 }
 
 /* ---------- Today ---------- */
-function todayPlan() {
-  const now = Date.now(), all = uniq(decks.flatMap(d => d.cards));
+// Today works on a focus: everything, one part, one chapter or one deck. Chips on the Practice page can set it too.
+let todayScopes = null;
+const FOCUS_LABEL = { all: 'Everything, in lab order' };
+function focusScopes(f) {
+  f = f || S.focus || 'all';
+  if (f === 'all') return null;
+  if (f.startsWith('part:')) return TOME.chapters.filter(c => String(c.part) === f.slice(5)).map(c => 'ch:' + c.id);
+  return [f];
+}
+function focusName(f) {
+  f = f || S.focus || 'all';
+  if (f.startsWith('part:')) { const p = TOME.parts.find(x => String(x.id) === f.slice(5)); return p ? p.title : f; }
+  return FOCUS_LABEL[f] || scopeLabel(f) || f;
+}
+function todayPlan(scopes) {
+  scopes = scopes === undefined ? (todayScopes || focusScopes()) : scopes;
+  const now = Date.now(), inScope = scopes ? new Set(scopes.flatMap(scopeCards).map(c => c.id)) : null;
+  const all = uniq(decks.flatMap(d => d.cards)).filter(c => !inScope || inScope.has(c.id));
   const due = all.filter(c => S.cards[c.id] && S.cards[c.id].d <= now).sort((a, b) => S.cards[a.id].b - S.cards[b.id].b);
   const weak = all.filter(c => cstat(c) === 'weak').length;
   // New cards come in lab order: chapter by chapter, skill by skill.
-  const order = uniq(TOME.chapters.flatMap(chapterCards));
+  const order = scopes ? uniq(scopes.flatMap(scopeCards)) : uniq(TOME.chapters.flatMap(chapterCards));
   const room = due.length > 25 || weak > 8 ? 3 : 10;
   // Building blocks: at most 3 new cards per topic a day, and none from a topic whose seen cards are mostly shaky.
   const topicKey = c => c.deck.id + ':' + c.tag;
@@ -234,16 +251,52 @@ function todayPlan() {
   const freshAll = order.filter(c => !S.cards[c.id]);
   return { reviews: due.slice(0, 25), fresh, dueTotal: due.length, weak, freshTotal: freshAll.length };
 }
+function focusSelect() {
+  const f = S.focus || 'all';
+  const opt = (v, t) => `<option value="${esc(v)}"${v === f ? ' selected' : ''}>${esc(t)}</option>`;
+  return `<label class="focus"><span>Focus</span><select id="focus">
+    ${opt('all', 'Everything, in lab order')}
+    <optgroup label="Parts">${TOME.parts.map(p => opt('part:' + p.id, p.title)).join('')}</optgroup>
+    <optgroup label="Chapters">${TOME.chapters.map(c => opt('ch:' + c.id, c.title)).join('')}</optgroup>
+    <optgroup label="Decks">${decks.map(d => opt('dk:' + d.id, d.title)).join('')}</optgroup></select></label>`;
+}
+function todayBody(p, label, controls) {
+  const n = p.reviews.length + p.fresh.length;
+  const next = p.fresh[0] ? `Next new topic: <b>${esc(p.fresh[0].deck.title)} · ${esc(p.fresh[0].tag)}</b>.` : (p.freshTotal ? 'New cards are paused until your shaky topics improve.' : 'You have seen every card here.');
+  const slow = p.weak > 8 ? ` <i>${p.weak} cards are slipping, so only a few new ones.</i>` : '';
+  return `<div class="today"><div class="tl">${esc(label)}</div>${controls || ''}
+    <div class="tcount"><span><b>${p.dueTotal}</b> due</span><span><b>${p.fresh.length}</b> new</span><span><b>${p.freshTotal}</b> unseen here</span></div>
+    <div class="hint">${next}${slow} New cards are shown first, then come back as questions a few cards later.</div>
+    <div class="row left"><button class="btn primary" id="tgo"${n ? '' : ' disabled'}>${n ? 'Start (' + n + ')' : 'Nothing due'}</button></div></div>`;
+}
 function todayCard() {
-  const p = todayPlan(), n = p.reviews.length + p.fresh.length;
-  const slow = p.weak > 8 ? ` <i>${p.weak} cards are slipping, so only a few new ones today.</i>` : '';
-  return `<h2>Today</h2><div class="today"><div><b>${p.dueTotal}</b> due for review · <b>${p.fresh.length}</b> new, in lab order${slow}
-    <div class="hint">New cards are shown first, then come back as questions a few cards later. Cards that keep slipping are flipped more often.</div></div>
-    <div class="row left"><a class="btn primary" href="#/today">${n ? 'Start today (' + n + ')' : 'Nothing due'}</a><a class="btn" href="#/train">Free practice</a></div></div>`;
+  return `<h2>Today</h2><div id="tbox">${todayBody(todayPlan(focusScopes()), 'Working on: ' + focusName(), focusSelect())}</div>`;
+}
+function bindTodayHome() {
+  const box = document.getElementById('tbox'); if (!box) return;
+  const draw = () => {
+    box.innerHTML = todayBody(todayPlan(focusScopes()), 'Working on: ' + focusName(), focusSelect());
+    document.getElementById('focus').onchange = e => { S.focus = e.target.value; save(); draw(); };
+    document.getElementById('tgo').onclick = () => { todayScopes = null; location.hash = '#/today'; };
+  };
+  draw();
+}
+function todayForSelection() {
+  const sc = [...trainCfg.scopes], p = todayPlan(sc);
+  const label = sc.length ? 'For your selection below (' + sc.length + ' picked)' : 'Pick something below first';
+  return `<h2>Today, for this selection</h2><div id="tbox">${todayBody(p, label)}</div>`;
+}
+function bindTodayTrain() {
+  const box = document.getElementById('tbox'); if (!box) return;
+  const draw = () => {
+    box.innerHTML = todayBody(todayPlan([...trainCfg.scopes]), trainCfg.scopes.size ? 'For your selection below (' + trainCfg.scopes.size + ' picked)' : 'Pick something below first');
+    document.getElementById('tgo').onclick = () => { todayScopes = [...trainCfg.scopes]; location.hash = '#/today'; };
+  };
+  box.redraw = draw; draw();
 }
 function startToday() {
   const p = todayPlan(), queue = shuffle(p.reviews).concat(p.fresh);
-  if (!queue.length) { app.innerHTML = '<a class="crumb" href="#/">← Contents</a><h1>All caught up</h1><p class="sub">Nothing is due and no new cards are waiting. Try <a href="#/train">free practice</a>, or read a chapter.</p>'; return; }
+  if (!queue.length) { app.innerHTML = '<a class="crumb" href="#/">← Contents</a><h1>All caught up</h1><p class="sub">Nothing is due and no new cards are waiting for this focus. Change the focus on the <a href="#/">contents page</a>, or try <a href="#/train">free practice</a>.</p>'; return; }
   begin({ mode: 'today', queue, today: true, quit: '#/', again: startToday });
 }
 
@@ -255,7 +308,7 @@ function trainView() {
     <a class="crumb" href="#/">← Contents</a>
     <h1>Practice</h1>
     <p class="sub">Pick what to practise, then how.</p>
-    ${todayCard().replace('<h2>Today</h2>', '')}
+    ${todayForSelection()}
     <h2>What to practise</h2>
     <div class="row left" style="margin-top:0"><button class="btn small" data-a="all">All chapters</button><button class="btn small" data-a="none">Clear</button></div>
     <p class="hint">Chapters</p>
@@ -276,12 +329,13 @@ function trainView() {
       <a class="mode" href="#/subnet" style="text-decoration:none"><b>Subnet Lab</b><span>Generated masks, CIDR, network and broadcast drills.</span></a>
     </div>`;
   const count = () => { const cs = cards(); document.getElementById('cnt').textContent = `${cs.length} cards selected (${cs.filter(c => c.typeable).length} can be typed).`; };
-  const toggle = e => { const b = e.target.closest('.chip'); if (!b) return; const s = b.dataset.s; sc.has(s) ? sc.delete(s) : sc.add(s); b.setAttribute('aria-pressed', sc.has(s)); count(); };
+  const toggle = e => { const b = e.target.closest('.chip'); if (!b) return; const s = b.dataset.s; sc.has(s) ? sc.delete(s) : sc.add(s); b.setAttribute('aria-pressed', sc.has(s)); count(); const tb = document.getElementById('tbox'); if (tb && tb.redraw) tb.redraw(); };
   app.querySelectorAll('.chips').forEach(c => c.onclick = toggle);
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { sc.clear(); if (b.dataset.a === 'all') TOME.chapters.forEach(c => sc.add('ch:' + c.id)); trainView(); });
   document.getElementById('len').onclick = e => { const b = e.target.closest('button'); if (!b) return; trainCfg.n = +b.dataset.n; app.querySelectorAll('#len button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.n === trainCfg.n)); };
   app.querySelectorAll('button.mode').forEach(b => b.onclick = () => { if (!cards().length) return; location.hash = '#/play/' + b.dataset.m; });
   count();
+  bindTodayTrain();
 }
 
 /* ---------- sessions ---------- */
