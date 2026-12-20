@@ -18,7 +18,7 @@ const secs = ms => (ms / 1000).toFixed(1) + 's';
 const TOME = window.TOME || { parts: [], chapters: [], bosses: [], repo: '' };
 const decks = (window.DECKS || []).map(d => {
   d.cards = d.cards.map(c => {
-    const o = { tag: c[0], q: c[1], a: c[2], n: c[3] || '', x: c[4] || [] };
+    const o = { tag: c[0], q: c[1], a: c[2], n: c[3] || '', x: c[4] || [], f: c[5] || [] };
     o.id = d.id + ':' + hash(o.q); o.deck = d;
     o.typeable = o.a.length <= 80 && o.a.indexOf('\n') < 0;
     return o;
@@ -449,7 +449,10 @@ function closest(c, n, field, base, skip) {
   if (!good.length) good = cand.filter(x => x.lr >= 0.2).length ? cand.filter(x => x.lr >= 0.2) : cand;
   return good.sort((x, y) => y.sc - x.sc).slice(0, n).map(x => x.v);
 }
-function distractors(c, n) { return closest(c, n, 'a', c.a, new Set([c.a, ...c.x])); }
+function distractors(c, n) {
+  const bad = new Set([c.a, ...c.x]), hand = shuffle(c.f.filter(v => !bad.has(v))).slice(0, n);
+  return hand.concat(hand.length < n ? closest(c, n - hand.length, 'a', c.a, new Set([...bad, ...hand])) : []);
+}
 function revOptions(c, n) { return closest(c, n, 'q', c.q, new Set([c.q])); }
 
 function choiceView(c, prompt, opts, correct, mono) {

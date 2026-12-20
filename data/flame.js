@@ -284,6 +284,6 @@
     ["wt-audit","Fix for what the \"Audit trail\" probe finds","Ship logs off each machine as they're written, and limit who can delete in Loki."],
     ["wt-page","How big is the attack surface of \"Alerts reach you\": high, low or none?","low","An attacker who can silence alerts works unseen."],
     ["wt-page","Safe probe for \"Alerts reach you\"","From a lab VM, create a silence through Alertmanager's API; expect it refused."],
-    ["wt-page","Fix for what the \"Alerts reach you\" probe finds","Keep Alertmanager behind the ingress login."]
+    ["wt-page","Fix for what the \"Alerts reach you\" probe finds","Keep Alertmanager behind the ingress login."],
   ]
 });

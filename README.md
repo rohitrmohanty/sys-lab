@@ -63,3 +63,9 @@ The Frenzied Flame and Age of Stars views also have their own decks (`data/flame
 ## The map
 
 The home page opens on a generated map (`js/map.js`). Each Part is a land, each chapter a place on it, and the pin brightens as you learn its cards. To move a place, change its coordinates in `LAY`.
+
+## Hand-written wrong options
+
+A card can carry a sixth field: a list of deliberate near-misses, such as the wrong flag, the wrong port or a swapped field. Tap mode uses these first and fills any gap with the closest look-alikes from the same deck. Network, Kubernetes, Go and Python have them. Never list a value that is also right.
+
+    ["tools", "Send 4 pings to example.com", "ping -c 4 example.com", "", [], ["ping -n 4 example.com", "ping -4 example.com", "ping -c 1 example.com"]]
